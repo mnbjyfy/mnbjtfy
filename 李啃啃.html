@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你好陈咬咬</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .quote-container {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 15px;
+            background: #f8f9fa;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #6a11cb;
+        }
+        
+        #quote {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 20px;
+            font-style: italic;
+            transition: opacity 0.5s ease;
+        }
+        
+        #author {
+            font-size: 1.2rem;
+            color: #666;
+            align-self: flex-end;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #generate-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+        }
+        
+        #generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        #back-btn {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        #back-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .counter {
+            margin-top: 20px;
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            color: #777;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            #quote {
+                font-size: 1.4rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>李啃啃想对你说</h1>
+        
+        <div class="quote-container">
+            <p id="quote">点击下方按钮，获取一句来自啃啃的关心</p>
+            <p id="author" class="hidden"></p>
+        </div>
+        
+        <button id="generate-btn" class="btn">获取关心</button>
+        <button id="back-btn" class="btn hidden">返回</button>
+        
+        <div class="counter">
+            已显示: <span id="count">0</span> 条思念
+        </div>
+        
+        <div class="instructions">
+            <p>每次点击"获取关心"按钮，会随机显示一条来自啃啃的思念。</p>
+            <p>点击"返回"按钮可以回到初始状态。</p>
+        </div>
+    </div>
+
+    <script>
+        // 名言库 - 您可以在这里添加您自己的名言
+        const quotes = [
+            // 格式: { text: "名言内容", author: "作者" }
+            // 示例:
+            { text: "看一会要快点去睡觉。", author: "李啃啃" },
+            { text: "有没有数数今晚月亮有几个？", author: "李啃啃" },
+            { text: "最好的小狗要做个甜甜的好梦。", author: "李啃啃" },
+            { text: "等你努力睡着了再醒来一定会有好事发生的。", author: "李啃啃" },
+            { text: "喜欢你。", author: "李啃啃" },
+            { text: "明天一定会是好天气，可以晒到太阳那种。", author: "李啃啃" },
+  { text: "亲亲你。", author: "李啃啃" },
+  { text: "最棒的小狗什么时候准备睡觉呢？", author: "李啃啃" },
+  { text: "失眠的话摸摸朱砂手串试试。", author: "李啃啃" },
+  { text: "要保持被窝的温暖。", author: "李啃啃" },
+  { text: "养足精神明天陪我看电影散步吃好吃的吧。", author: "李啃啃" },
+  { text: "只有你懂我的直接。", author: "李啃啃" },
+  { text: "最最最喜欢你。", author: "李啃啃" },
+  { text: "我也想你。", author: "李啃啃" },
+  { text: "李啃啃在梦里很想陈咬咬。", author: "李啃啃" },
+  { text: "i love u。", author: "李啃啃" },
+  { text: "贴贴。", author: "李啃啃" },
+  { text: "我是阿拉丁神啃，啃神，可以实现你三个愿望。", author: "李啃啃" },
+  { text: "想啃啃你。", author: "李啃啃" },
+  { text: "i need u。", author: "李啃啃" },
+  { text: "抱抱。", author: "李啃啃" },
+  { text: "我就在你身边。", author: "李啃啃" },
+  { text: "睡醒有我陪你。", author: "李啃啃" },
+  { text: "谁是最乖的小狗？", author: "李啃啃" },
+  { text: "喜欢你，陈观南。", author: "李不嚣" },
+  { text: "没有人比你更懂我。", author: "李啃啃" },
+  { text: "收集你的所有小珍珠。", author: "李啃啃" },
+  { text: "我爱你。", author: "李啃啃" },
+  { text: "要贴着你。", author: "李啃啃" },
+  { text: "要笑着入睡哦。", author: "李啃啃" },
+  { text: "进入你的梦，不许你把我梦的很坏。", author: "李啃啃" },
+  { text: "着迷你眼底银河有迹可循。", author: "李啃啃" },
+ { text: "喜欢全世界最棒的陈咬咬。", author: "李啃啃" },
+ { text: "咬咬最好了，喜欢咬咬。", author: "李啃啃" },
+ { text: "偏偏喜欢你。", author: "李啃啃" },
+ { text: "有这些话陪你，希望你不要觉得孤单。", author: "李啃啃" },
+ { text: "it'you.", author: "李啃啃" },
+ { text: "我心里全是你。", author: "李啃啃" },
+ { text: "最幸运也最幸福的事情就是遇到你。", author: "李啃啃" },
+ { text: "睡吧睡吧我亲爱的宝贝。", author: "李啃啃" },
+ { text: "小狗乖乖把被子盖好。", author: "李啃啃" },
+ { text: "最喜欢你，可爱的你。", author: "李啃啃" },
+ { text: "亲亲亲亲亲亲亲。", author: "李啃啃" },
+ { text: "喜欢完整的，全部的，所有的你。", author: "李啃啃" },
+ { text: "好喜欢你。", author: "李啃啃" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            // 请在这里继续添加您的名言...
+        ];
+        
+        // 获取DOM元素
+        const quoteElement = document.getElementById('quote');
+        const authorElement = document.getElementById('author');
+        const generateBtn = document.getElementById('generate-btn');
+        const backBtn = document.getElementById('back-btn');
+        const countElement = document.getElementById('count');
+        
+        // 初始化计数器
+        let count = 0;
+        
+        // 显示随机名言的函数
+        function showRandomQuote() {
+            // 随机选择一条名言
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            const randomQuote = quotes[randomIndex];
+            
+            // 更新显示内容
+            quoteElement.textContent = randomQuote.text;
+            authorElement.textContent = "—— " + randomQuote.author;
+            
+            // 显示作者和返回按钮
+            authorElement.classList.remove('hidden');
+            backBtn.classList.remove('hidden');
+            
+            // 更新计数器
+            count++;
+            countElement.textContent = count;
+        }
+        
+        // 返回初始状态的函数
+        function resetToInitial() {
+            quoteElement.textContent = "点击下方按钮，获取一句随机名言";
+            authorElement.classList.add('hidden');
+            backBtn.classList.add('hidden');
+        }
+        
+        // 添加事件监听器
+        generateBtn.addEventListener('click', showRandomQuote);
+        backBtn.addEventListener('click', resetToInitial);
+    </script>
+</body>
+</html>
